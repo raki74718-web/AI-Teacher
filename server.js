@@ -8,6 +8,7 @@ const crypto = require("crypto");
 
 const { createClient } = require("@supabase/supabase-js");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
 
@@ -23,7 +24,7 @@ app.use((req, res, next) => {
   );
   res.header(
     "Access-Control-Allow-Headers",
-    "Content-Type, x-admin-token"
+    "Content-Type, x-admin-token, Authorization"
   );
 
   if (req.method === "OPTIONS") {
@@ -57,6 +58,51 @@ const SUPABASE_URL =
 
 const SUPABASE_SECRET_KEY =
   process.env.SUPABASE_SECRET_KEY;
+
+const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID;
+
+const googleClient =
+  new OAuth2Client(GOOGLE_CLIENT_ID);
+const requireStudentAuth = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization || "";
+    const idToken = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : "";
+
+    if (!idToken || !GOOGLE_CLIENT_ID) {
+      return res.status(401).json({
+        error: "Student Google login required."
+      });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload || !payload.sub || payload.email_verified !== true) {
+      return res.status(401).json({
+        error: "Invalid Google student account."
+      });
+    }
+
+    req.student = {
+      googleId: payload.sub,
+      email: payload.email,
+      name: payload.name || ""
+    };
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      error: "Google authentication failed."
+    });
+  }
+};
 
 console.log(
   "ADMIN_PASSWORD loaded:",
@@ -2590,6 +2636,7 @@ app.post(
 
 app.post(
   "/api/ask",
+  requireStudentAuth,
   async (
     req,
     res

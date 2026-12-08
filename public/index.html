@@ -1179,6 +1179,11 @@
         <span class="status-dot"></span>
         AI Online
       </div>
+      </div>
+
+      <div id="googleSignInButton"></div>
+
+    </div>
 
     </div>
 
@@ -1545,6 +1550,7 @@
 
 
   <!-- JAVASCRIPT -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <script>
 
@@ -1571,6 +1577,38 @@
       window.location.hostname === "127.0.0.1"
         ? "http://localhost:3000"
         : "https://ai-teacher-backend-6htm.onrender.com";
+let studentGoogleToken = "";
+
+function handleGoogleCredential(response) {
+  studentGoogleToken = response.credential;
+
+  const loginButton =
+    document.getElementById("googleSignInButton");
+
+  if (loginButton) {
+    loginButton.innerHTML = "Google Login Successful";
+  }
+}
+window.addEventListener("load", function () {
+  if (
+    window.google &&
+    document.getElementById("googleSignInButton")
+  ) {
+    google.accounts.id.initialize({
+      client_id: "560550111344-f6tv50k0gfj202jri8sgco5e9rg08okb.apps.googleusercontent.com",
+      callback: handleGoogleCredential
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById("googleSignInButton"),
+      {
+        theme: "outline",
+        size: "large",
+        text: "signin_with"
+      }
+    );
+  }
+});
 
 
     const subjectSelect =
@@ -2444,6 +2482,11 @@
           requestBody
         );
 
+       if (!studentGoogleToken) {
+       alert("Please sign in with Google before asking a question.");
+       return;
+       }
+
 
         const response =
           await fetch(
@@ -2452,8 +2495,8 @@
               method: "POST",
 
               headers: {
-                "Content-Type":
-                  "application/json"
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${studentGoogleToken}`
               },
 
               body:
