@@ -1,3 +1,10 @@
+
+
+
+
+
+
+
 require("dotenv").config();
 
 const express = require("express");
@@ -68,10 +75,12 @@ const requireStudentAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization || "";
     const idToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
+      ? authHeader.slice(7).trim()
       : "";
-console.log("Google token received:", !!idToken);
-console.log("Google Client ID loaded:", !!GOOGLE_CLIENT_ID);
+
+    // Diagnostic logs only report presence/status. Never log the token itself.
+    console.log("Google token received:", idToken ? "YES" : "NO");
+    console.log("Google Client ID loaded:", GOOGLE_CLIENT_ID ? "YES" : "NO");
 
     if (!idToken || !GOOGLE_CLIENT_ID) {
       return res.status(401).json({
@@ -87,6 +96,7 @@ console.log("Google Client ID loaded:", !!GOOGLE_CLIENT_ID);
     const payload = ticket.getPayload();
 
     if (!payload || !payload.sub || payload.email_verified !== true) {
+      console.error("Google authentication rejected: missing subject or unverified email.");
       return res.status(401).json({
         error: "Invalid Google student account."
       });
@@ -98,8 +108,10 @@ console.log("Google Client ID loaded:", !!GOOGLE_CLIENT_ID);
       name: payload.name || ""
     };
 
+    console.log("Google student authentication successful:", payload.email || "email unavailable");
     next();
   } catch (error) {
+    console.error("Google authentication error:", error.message || error);
     return res.status(401).json({
       error: "Google authentication failed."
     });
@@ -135,20 +147,16 @@ console.log(
    SUPABASE
 ========================================================= */
 
-if (
-  !SUPABASE_URL ||
-  !SUPABASE_SECRET_KEY
-) {
-  console.error(
-    "Supabase environment variables are missing."
+if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+  throw new Error(
+    "Missing Supabase configuration. Set SUPABASE_URL and SUPABASE_SECRET_KEY in the Render Environment settings."
   );
 }
 
-const supabase =
-  createClient(
-    SUPABASE_URL,
-    SUPABASE_SECRET_KEY
-  );
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_SECRET_KEY
+);
 
 /* =========================================================
    GEMINI
@@ -474,6 +482,12 @@ function createChunks(
         });
 
         id++;
+      }
+
+      // The final chunk already reaches the end of this page.
+      // Do not create an extra duplicate overlap-only chunk.
+      if (end >= pageText.length) {
+        break;
       }
 
       const nextStart =
@@ -4053,3 +4067,7 @@ app.listen(
     );
   }
 );
+
+
+
+
