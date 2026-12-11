@@ -70,6 +70,8 @@ const requireStudentAuth = async (req, res, next) => {
     const idToken = authHeader.startsWith("Bearer ")
       ? authHeader.slice(7)
       : "";
+console.log("Google token received:", !!idToken);
+console.log("Google Client ID loaded:", !!GOOGLE_CLIENT_ID);
 
     if (!idToken || !GOOGLE_CLIENT_ID) {
       return res.status(401).json({
