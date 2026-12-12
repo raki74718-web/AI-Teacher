@@ -173,7 +173,7 @@ const requireStudentAuth = async (req, res, next) => {
 };
 
 
-console.log(
+
 
 // Create a persistent student session after Google login
 app.post("/api/auth/google", async (req, res) => {
@@ -285,6 +285,7 @@ app.post("/api/auth/logout", async (req, res) => {
   }
 });
 
+  console.log(
   "ADMIN_PASSWORD loaded:",
   ADMIN_PASSWORD ? "YES" : "NO"
 );
