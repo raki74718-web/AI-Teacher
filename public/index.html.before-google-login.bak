@@ -1,0 +1,2868 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>AI Teacher | Learn Smarter With AI</title>
+
+  <meta
+    name="description"
+    content="AI Teacher helps students learn from textbooks and study materials with AI-powered answers."
+  />
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --purple: #7c3aed;
+      --blue: #2563eb;
+      --text: #172033;
+      --muted: #667085;
+      --bg: #f5f7ff;
+      --white: #ffffff;
+      --border: #e6e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+
+      --shadow-sm:
+        0 8px 25px rgba(31, 41, 55, 0.06);
+
+      --shadow:
+        0 20px 60px rgba(49, 46, 129, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at 5% 5%,
+          rgba(79, 70, 229, 0.10),
+          transparent 28%
+        ),
+        radial-gradient(
+          circle at 95% 10%,
+          rgba(124, 58, 237, 0.09),
+          transparent 30%
+        ),
+        linear-gradient(
+          180deg,
+          #f9faff 0%,
+          #f4f6ff 45%,
+          #f8f9fc 100%
+        );
+
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    /* NAVBAR */
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+
+      height: 72px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      padding: 0 6%;
+
+      background: rgba(255, 255, 255, 0.88);
+
+      backdrop-filter: blur(18px);
+
+      border-bottom:
+        1px solid rgba(230, 232, 240, 0.8);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+
+      gap: 11px;
+
+      font-size: 21px;
+
+      font-weight: 800;
+
+      letter-spacing: -0.5px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 12px;
+
+      background:
+        linear-gradient(
+          135deg,
+          var(--primary),
+          var(--purple)
+        );
+
+      color: white;
+
+      box-shadow:
+        0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-text {
+      background:
+        linear-gradient(
+          90deg,
+          var(--primary),
+          var(--purple)
+        );
+
+      -webkit-background-clip: text;
+      background-clip: text;
+
+      color: transparent;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+
+      gap: 7px;
+
+      padding: 8px 12px;
+
+      border-radius: 999px;
+
+      background: #f0fdf4;
+
+      color: #15803d;
+
+      font-size: 12px;
+
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+
+      background: #22c55e;
+
+      box-shadow:
+        0 0 0 4px rgba(34, 197, 94, 0.10);
+    }
+
+    /* HERO */
+
+    .hero {
+      max-width: 1200px;
+
+      margin: 0 auto;
+
+      padding: 70px 24px 50px;
+
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 8px;
+
+      padding: 8px 14px;
+
+      border:
+        1px solid #dfe3ff;
+
+      border-radius: 999px;
+
+      background:
+        rgba(255, 255, 255, 0.8);
+
+      color: var(--primary);
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero h1 {
+      margin: 22px auto 0;
+
+      max-width: 850px;
+
+      font-size:
+        clamp(40px, 6vw, 72px);
+
+      line-height: 1.02;
+
+      letter-spacing: -3px;
+
+      font-weight: 850;
+    }
+
+    .hero h1 .gradient {
+      background:
+        linear-gradient(
+          90deg,
+          #4f46e5,
+          #7c3aed,
+          #2563eb
+        );
+
+      -webkit-background-clip: text;
+      background-clip: text;
+
+      color: transparent;
+    }
+
+    .hero-description {
+      max-width: 680px;
+
+      margin: 22px auto 0;
+
+      color: var(--muted);
+
+      font-size: 16px;
+
+      line-height: 1.7;
+    }
+
+    .hero-pills {
+      display: flex;
+
+      flex-wrap: wrap;
+
+      justify-content: center;
+
+      gap: 10px;
+
+      margin-top: 28px;
+    }
+
+    .hero-pill {
+      padding: 8px 13px;
+
+      border-radius: 999px;
+
+      background: white;
+
+      border:
+        1px solid var(--border);
+
+      color: #475467;
+
+      font-size: 12px;
+
+      font-weight: 650;
+
+      box-shadow:
+        0 5px 18px rgba(31, 41, 55, 0.04);
+    }
+
+    /* MAIN GRID */
+
+    .main-layout {
+      max-width: 1320px;
+
+      margin: 0 auto;
+
+      padding: 10px 22px 60px;
+
+      display: grid;
+
+      grid-template-columns:
+        180px
+        minmax(0, 760px)
+        180px;
+
+      gap: 22px;
+
+      align-items: start;
+    }
+
+    /* ADS */
+
+    .ad-column {
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 14px;
+    }
+
+    .ad-label {
+      font-size: 10px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 1px;
+
+      color: #98a2b3;
+
+      text-align: center;
+
+      font-weight: 700;
+    }
+
+    .ad-card {
+      overflow: hidden;
+
+      border-radius: 18px;
+
+      background: white;
+
+      border:
+        1px solid var(--border);
+
+      box-shadow: var(--shadow-sm);
+
+      transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .ad-card:hover {
+      transform: translateY(-3px);
+
+      box-shadow: var(--shadow);
+    }
+
+    .ad-image {
+      display: block;
+
+      width: 100%;
+
+      height: 230px;
+
+      object-fit: cover;
+    }
+
+    .ad-empty {
+      min-height: 230px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 20px;
+
+      text-align: center;
+
+      color: #98a2b3;
+
+      font-size: 12px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #fafaff,
+          #f4f5ff
+        );
+    }
+
+    /* WORKSPACE */
+
+    .workspace {
+      background:
+        rgba(255, 255, 255, 0.94);
+
+      border:
+        1px solid rgba(226, 228, 240, 0.9);
+
+      border-radius: 28px;
+
+      box-shadow: var(--shadow);
+
+      overflow: hidden;
+    }
+
+    .workspace-top {
+      padding: 28px 30px 24px;
+
+      border-bottom:
+        1px solid #eef0f5;
+
+      background:
+        linear-gradient(
+          135deg,
+          rgba(238, 242, 255, 0.95),
+          rgba(250, 247, 255, 0.95)
+        );
+    }
+
+    .workspace-title-row {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 15px;
+    }
+
+    .teacher-title {
+      display: flex;
+
+      align-items: center;
+
+      gap: 13px;
+    }
+
+    .teacher-avatar {
+      width: 48px;
+      height: 48px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      border-radius: 15px;
+
+      background:
+        linear-gradient(
+          135deg,
+          var(--primary),
+          var(--purple)
+        );
+
+      color: white;
+
+      font-size: 22px;
+
+      box-shadow:
+        0 10px 24px
+        rgba(79, 70, 229, 0.22);
+    }
+
+    .teacher-name {
+      font-size: 18px;
+
+      font-weight: 800;
+    }
+
+    .teacher-subtitle {
+      margin-top: 3px;
+
+      color: var(--muted);
+
+      font-size: 12px;
+    }
+
+    .ready-badge {
+      padding: 7px 11px;
+
+      border-radius: 999px;
+
+      background: #ecfdf3;
+
+      color: #15803d;
+
+      font-size: 11px;
+
+      font-weight: 800;
+    }
+
+    .workspace-body {
+      padding: 28px 30px 32px;
+    }
+
+    /* LABEL */
+
+    .field-label {
+      display: block;
+
+      margin-bottom: 8px;
+
+      color: #344054;
+
+      font-size: 12px;
+
+      font-weight: 800;
+    }
+
+    /* SUBJECT */
+
+    .subject-select {
+      width: 100%;
+
+      padding: 14px 16px;
+
+      border:
+        1px solid #dfe3eb;
+
+      border-radius: 13px;
+
+      background: white;
+
+      color: #1d2939;
+
+      outline: none;
+
+      cursor: pointer;
+
+      transition:
+        border 0.2s,
+        box-shadow 0.2s;
+    }
+
+    .subject-select:focus {
+      border-color:
+        var(--primary);
+
+      box-shadow:
+        0 0 0 4px
+        rgba(79, 70, 229, 0.10);
+    }
+
+    /* EMAIL HELP */
+
+    .subject-help {
+      margin-top: 13px;
+
+      padding: 15px 17px;
+
+      border:
+        1px solid #e1e4ff;
+
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          135deg,
+          #f7f8ff,
+          #faf7ff
+        );
+    }
+
+    .subject-help-title {
+      color: #3730a3;
+
+      font-size: 13px;
+
+      font-weight: 800;
+    }
+
+    .subject-help-text {
+      margin-top: 5px;
+
+      color: #667085;
+
+      font-size: 12px;
+
+      line-height: 1.55;
+    }
+
+    .subject-help-email {
+      display: inline-block;
+
+      margin-top: 8px;
+
+      color: var(--primary);
+
+      font-size: 12px;
+
+      font-weight: 750;
+    }
+
+    .subject-help-email:hover {
+      text-decoration: underline;
+    }
+
+    /* QUESTION */
+
+    .question-section {
+      margin-top: 24px;
+    }
+
+    .question-input {
+      width: 100%;
+
+      min-height: 150px;
+
+      resize: vertical;
+
+      padding: 17px 18px;
+
+      border:
+        1px solid #dfe3eb;
+
+      border-radius: 16px;
+
+      background: #fff;
+
+      color: #172033;
+
+      outline: none;
+
+      line-height: 1.6;
+
+      font-size: 14px;
+
+      transition:
+        border 0.2s,
+        box-shadow 0.2s;
+    }
+
+    .question-input::placeholder {
+      color: #98a2b3;
+    }
+
+    .question-input:focus {
+      border-color:
+        var(--primary);
+
+      box-shadow:
+        0 0 0 4px
+        rgba(79, 70, 229, 0.09);
+    }
+
+    .question-hint {
+      margin-top: 8px;
+
+      color: #98a2b3;
+
+      font-size: 11px;
+    }
+
+    /* ASK BUTTON */
+
+    .ask-button {
+      width: 100%;
+
+      margin-top: 17px;
+
+      padding: 15px 18px;
+
+      border: none;
+
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          100deg,
+          #4f46e5,
+          #6d45df,
+          #7c3aed
+        );
+
+      color: white;
+
+      font-size: 14px;
+
+      font-weight: 800;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 12px 25px
+        rgba(79, 70, 229, 0.22);
+
+      transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        opacity 0.2s;
+    }
+
+    .ask-button:hover {
+      transform: translateY(-2px);
+
+      box-shadow:
+        0 16px 30px
+        rgba(79, 70, 229, 0.27);
+    }
+
+    .ask-button:active {
+      transform: translateY(0);
+    }
+
+    .ask-button:disabled {
+      opacity: 0.65;
+
+      cursor: wait;
+
+      transform: none;
+    }
+
+    /* STATUS */
+
+    .status {
+      min-height: 20px;
+
+      margin-top: 12px;
+
+      text-align: center;
+
+      color: #667085;
+
+      font-size: 11px;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    /* RESULT */
+
+    .result-card {
+      margin-top: 22px;
+
+      padding: 21px;
+
+      border-radius: 18px;
+
+      border:
+        1px solid #e6e8f0;
+
+      background: #fff;
+    }
+
+    .result-card.hidden {
+      display: none;
+    }
+
+    .result-heading {
+      display: flex;
+
+      align-items: center;
+
+      gap: 9px;
+
+      margin-bottom: 13px;
+
+      font-size: 13px;
+
+      font-weight: 800;
+    }
+
+    .result-icon {
+      width: 30px;
+      height: 30px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      border-radius: 9px;
+
+      background: #eef2ff;
+
+      color: var(--primary);
+    }
+
+    .answer-content {
+      color: #344054;
+
+      font-size: 14px;
+
+      line-height: 1.75;
+
+      white-space: pre-wrap;
+    }
+
+    /* SOURCE */
+
+    .source-card {
+      margin-top: 13px;
+
+      padding: 15px 17px;
+
+      border-radius: 14px;
+
+      background: #fafafa;
+
+      border:
+        1px solid #eceef2;
+    }
+
+    .source-card.hidden {
+      display: none;
+    }
+
+    .source-title {
+      color: #667085;
+
+      font-size: 11px;
+
+      font-weight: 800;
+    }
+
+    .source-content {
+      margin-top: 6px;
+
+      color: #475467;
+
+      font-size: 11px;
+
+      line-height: 1.6;
+
+      white-space: pre-wrap;
+    }
+
+    /* FEATURES */
+
+    .features {
+      max-width: 1100px;
+
+      margin: 0 auto;
+
+      padding: 0 22px 75px;
+
+      display: grid;
+
+      grid-template-columns:
+        repeat(3, 1fr);
+
+      gap: 18px;
+    }
+
+    .feature {
+      padding: 24px;
+
+      border-radius: 20px;
+
+      background:
+        rgba(255, 255, 255, 0.88);
+
+      border:
+        1px solid var(--border);
+
+      box-shadow: var(--shadow-sm);
+
+      transition: 0.25s;
+    }
+
+    .feature:hover {
+      transform: translateY(-4px);
+
+      box-shadow: var(--shadow);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      border-radius: 12px;
+
+      background: #eef2ff;
+
+      font-size: 19px;
+    }
+
+    .feature h3 {
+      margin: 15px 0 6px;
+
+      font-size: 15px;
+    }
+
+    .feature p {
+      margin: 0;
+
+      color: var(--muted);
+
+      font-size: 12px;
+
+      line-height: 1.65;
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 48px 20px 35px;
+
+      text-align: center;
+
+      color: white;
+
+      background:
+        linear-gradient(
+          135deg,
+          #111827 0%,
+          #1e1b4b 52%,
+          #312e81 100%
+        );
+    }
+
+    .footer-brand {
+      font-size: 22px;
+
+      font-weight: 850;
+
+      letter-spacing: -0.5px;
+    }
+
+    .footer-caption {
+      margin-top: 9px;
+
+      color: #c7d2fe;
+
+      font-size: 15px;
+
+      font-weight: 650;
+    }
+
+    .footer-copy {
+      margin-top: 8px;
+
+      color: #aeb7c8;
+
+      font-size: 12px;
+    }
+
+    .footer-line {
+      width: 70px;
+
+      height: 1px;
+
+      margin: 22px auto;
+
+      background:
+        rgba(255, 255, 255, 0.18);
+    }
+
+    .footer-small {
+      color: #8993a6;
+
+      font-size: 11px;
+    }
+
+    /* LOADING */
+
+    .loading-dots::after {
+      content: "";
+
+      animation:
+        dots 1.2s infinite;
+    }
+
+    @keyframes dots {
+
+      0% {
+        content: "";
+      }
+
+      33% {
+        content: ".";
+      }
+
+      66% {
+        content: "..";
+      }
+
+      100% {
+        content: "...";
+      }
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1050px) {
+
+      .main-layout {
+        grid-template-columns:
+          150px
+          minmax(0, 1fr)
+          150px;
+
+        gap: 14px;
+      }
+
+      .ad-image,
+      .ad-empty {
+        height: 190px;
+
+        min-height: 190px;
+      }
+    }
+
+    @media (max-width: 850px) {
+
+      .navbar {
+        padding: 0 20px;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+
+        max-width: 760px;
+      }
+
+      .ad-column {
+        display: none;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+
+        max-width: 760px;
+      }
+
+      .hero {
+        padding-top: 50px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+    }
+
+    @media (max-width: 560px) {
+
+      .navbar {
+        height: 64px;
+      }
+
+      .brand {
+        font-size: 18px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .hero {
+        padding:
+          42px 18px 35px;
+      }
+
+      .hero h1 {
+        font-size: 40px;
+
+        line-height: 1.05;
+      }
+
+      .hero-description {
+        font-size: 14px;
+      }
+
+      .main-layout {
+        padding:
+          5px 12px 45px;
+      }
+
+      .workspace {
+        border-radius: 21px;
+      }
+
+      .workspace-top {
+        padding:
+          22px 20px;
+      }
+
+      .workspace-body {
+        padding:
+          22px 20px 25px;
+      }
+
+      .workspace-title-row {
+        align-items: flex-start;
+      }
+
+      .ready-badge {
+        display: none;
+      }
+
+      .teacher-avatar {
+        width: 43px;
+        height: 43px;
+      }
+
+      .teacher-name {
+        font-size: 16px;
+      }
+
+      .question-input {
+        min-height: 135px;
+      }
+
+      .features {
+        padding:
+          0 12px 55px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+
+  <nav class="navbar">
+
+    <a
+      href="/"
+      class="brand"
+    >
+
+      <div class="brand-icon">
+        🎓
+      </div>
+
+      <div class="brand-text">
+        AI Teacher
+      </div>
+
+    </a>
+
+    <div class="nav-right">
+
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        AI Online
+      </div>
+
+    </div>
+
+  </nav>
+
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="hero-badge">
+      ✨ AI-powered learning platform
+    </div>
+
+    <h1>
+      Learn
+      <span class="gradient">
+        Smarter.
+      </span>
+      <br />
+      Learn with AI Teacher.
+    </h1>
+
+    <p class="hero-description">
+      Ask questions from your textbooks and
+      study materials. AI Teacher finds relevant
+      content and explains it in a simple,
+      student-friendly way.
+    </p>
+
+    <div class="hero-pills">
+
+      <div class="hero-pill">
+        📚 Textbook Learning
+      </div>
+
+      <div class="hero-pill">
+        🤖 AI Answers
+      </div>
+
+      <div class="hero-pill">
+        🔎 Smart Search
+      </div>
+
+      <div class="hero-pill">
+        🎯 Student Friendly
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- MAIN -->
+
+  <main class="main-layout">
+
+    <!-- LEFT AD -->
+
+    <aside class="ad-column">
+
+      <div class="ad-label">
+        Advertisement
+      </div>
+
+      <div
+        id="leftAd"
+        class="ad-card"
+      >
+
+        <div class="ad-empty">
+          Advertisement
+        </div>
+
+      </div>
+
+    </aside>
+
+
+    <!-- AI WORKSPACE -->
+
+    <section class="workspace">
+
+      <div class="workspace-top">
+
+        <div class="workspace-title-row">
+
+          <div class="teacher-title">
+
+            <div class="teacher-avatar">
+              🤖
+            </div>
+
+            <div>
+
+              <div class="teacher-name">
+                AI Teacher
+              </div>
+
+              <div class="teacher-subtitle">
+                Your intelligent study assistant
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="ready-badge">
+            READY
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="workspace-body">
+
+        <!-- SUBJECT -->
+
+        <label
+          class="field-label"
+          for="subject"
+        >
+          Select your subject
+        </label>
+
+        <select
+          id="subject"
+          class="subject-select"
+        >
+
+          <option value="">
+            Loading subjects...
+          </option>
+
+        </select>
+
+
+        <!-- EMAIL HELP -->
+
+        <div class="subject-help">
+
+          <div class="subject-help-title">
+            📚 Can't find your subject?
+          </div>
+
+          <div class="subject-help-text">
+            If your textbook or subject is not
+            available, contact us. Our team will
+            review your request and upload the
+            textbook.
+          </div>
+
+          <a
+            class="subject-help-email"
+            href="mailto:hello@aiteachers.in"
+          >
+            hello@aiteachers.in
+          </a>
+
+        </div>
+
+
+        <!-- QUESTION -->
+
+        <div class="question-section">
+
+          <label
+            class="field-label"
+            for="question"
+          >
+            What would you like to learn?
+          </label>
+
+          <textarea
+            id="question"
+            class="question-input"
+            placeholder="Ask a question from your textbook..."
+          ></textarea>
+
+          <div class="question-hint">
+            Tip: Press Ctrl + Enter to ask quickly.
+          </div>
+
+        </div>
+
+
+        <!-- ASK -->
+
+        <button
+          id="askButton"
+          class="ask-button"
+          type="button"
+        >
+          ✨ Ask AI Teacher
+        </button>
+
+
+        <!-- STATUS -->
+
+        <div
+          id="status"
+          class="status"
+        ></div>
+
+
+        <!-- ANSWER -->
+
+        <div
+          id="answerCard"
+          class="result-card hidden"
+        >
+
+          <div class="result-heading">
+
+            <div class="result-icon">
+              💡
+            </div>
+
+            AI Teacher's Answer
+
+          </div>
+
+          <div
+            id="answer"
+            class="answer-content"
+          ></div>
+
+        </div>
+
+
+        <!-- SOURCE -->
+
+        <div
+          id="sourceCard"
+          class="source-card hidden"
+        >
+
+          <div class="source-title">
+            📖 Source
+          </div>
+
+          <div
+            id="source"
+            class="source-content"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- RIGHT AD -->
+
+    <aside class="ad-column">
+
+      <div class="ad-label">
+        Advertisement
+      </div>
+
+      <div
+        id="rightAd"
+        class="ad-card"
+      >
+
+        <div class="ad-empty">
+          Advertisement
+        </div>
+
+      </div>
+
+    </aside>
+
+  </main>
+
+
+  <!-- FEATURES -->
+
+  <section class="features">
+
+    <div class="feature">
+
+      <div class="feature-icon">
+        📚
+      </div>
+
+      <h3>
+        Study Material
+      </h3>
+
+      <p>
+        Learn directly from your available
+        textbooks and study materials.
+      </p>
+
+    </div>
+
+
+    <div class="feature">
+
+      <div class="feature-icon">
+        🔎
+      </div>
+
+      <h3>
+        Smart Retrieval
+      </h3>
+
+      <p>
+        AI finds relevant information before
+        generating the answer.
+      </p>
+
+    </div>
+
+
+    <div class="feature">
+
+      <div class="feature-icon">
+        🧠
+      </div>
+
+      <h3>
+        Simple Learning
+      </h3>
+
+      <p>
+        Get clear explanations designed to
+        make difficult concepts easier to understand.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <!-- FOOTER -->
+
+  <footer>
+
+    <div class="footer-brand">
+      AI Teacher
+    </div>
+
+    <div class="footer-caption">
+      Learn better. Understand faster. Grow smarter.
+    </div>
+
+    <div class="footer-copy">
+      AI-powered learning from your textbooks
+      and study materials.
+    </div>
+
+    <div class="footer-line"></div>
+
+    <div class="footer-small">
+      © 2026 AI Teacher. All rights reserved.
+    </div>
+
+  </footer>
+
+
+  <!-- JAVASCRIPT -->
+
+  <script>
+
+    /*
+      ============================================================
+      AI TEACHER FRONTEND
+      ============================================================
+
+      Academic subjects:
+        - Continue normal textbook/RAG behaviour.
+
+      Spoken English:
+        - Conversation history is maintained in the browser.
+        - History is sent to /api/ask.
+        - Backend can use that history for one-by-one practice.
+
+      IMPORTANT:
+        This file does NOT change the academic RAG rules.
+    */
+
+
+    const API_BASE =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? "http://localhost:3000"
+        : "https://ai-teacher-backend-6htm.onrender.com";
+
+
+    const subjectSelect =
+      document.getElementById("subject");
+
+    const questionInput =
+      document.getElementById("question");
+
+    const askButton =
+      document.getElementById("askButton");
+
+    const statusBox =
+      document.getElementById("status");
+
+    const answerCard =
+      document.getElementById("answerCard");
+
+    const answerBox =
+      document.getElementById("answer");
+
+    const sourceCard =
+      document.getElementById("sourceCard");
+
+    const sourceBox =
+      document.getElementById("source");
+
+    const leftAd =
+      document.getElementById("leftAd");
+
+    const rightAd =
+      document.getElementById("rightAd");
+
+
+    /*
+      ============================================================
+      CONVERSATION HISTORY
+      ============================================================
+
+      Example:
+
+      Student:
+      I want to practice introducing myself.
+
+      AI:
+      What is your name?
+
+      Student:
+      My name is Krishna.
+
+      AI:
+      Good! "My name is Krishna." is correct.
+      Where are you from?
+
+      The history is sent to the backend on every request.
+    */
+
+    let chatHistory = [];
+
+
+    /*
+      Maximum number of stored messages.
+
+      20 messages = approximately 10 conversation turns.
+    */
+
+    const MAX_HISTORY_MESSAGES = 20;
+
+
+    function setStatus(
+      message,
+      type = ""
+    ) {
+
+      statusBox.textContent =
+        message;
+
+      statusBox.className =
+        "status " + type;
+
+    }
+
+
+    /*
+      ============================================================
+      SUBJECT LOADING
+      ============================================================
+    */
+
+    async function loadSubjects() {
+
+      try {
+
+        setStatus(
+          "Loading subjects..."
+        );
+
+
+        const response =
+          await fetch(
+            `${API_BASE}/api/subjects`
+          );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Could not load subjects."
+          );
+
+        }
+
+
+        const subjects =
+          await response.json();
+
+
+        console.log(
+          "SUBJECTS:",
+          subjects
+        );
+
+
+        subjectSelect.innerHTML =
+          "";
+
+
+        const firstOption =
+          document.createElement(
+            "option"
+          );
+
+        firstOption.value =
+          "";
+
+        firstOption.textContent =
+          "Choose a subject";
+
+        subjectSelect.appendChild(
+          firstOption
+        );
+
+
+        if (
+          !Array.isArray(subjects) ||
+          subjects.length === 0
+        ) {
+
+          setStatus(
+            "No subjects are currently available.",
+            "error"
+          );
+
+          return;
+
+        }
+
+
+        subjects.forEach(
+          (subject, index) => {
+
+            const option =
+              document.createElement(
+                "option"
+              );
+
+
+            /*
+              Support both:
+
+              [
+                "Java",
+                "Chemistry"
+              ]
+
+              and:
+
+              [
+                {
+                  id: "...",
+                  name: "Java"
+                }
+              ]
+            */
+
+            if (
+              typeof subject === "string"
+            ) {
+
+              option.value =
+                subject.trim();
+
+              option.textContent =
+                subject.trim();
+
+            } else {
+
+              const id =
+                subject.id ||
+                subject.subjectId ||
+                "";
+
+
+              const name =
+                subject.name ||
+                subject.subject ||
+                subject.title ||
+                subject.fileName ||
+                subject.filename ||
+                id ||
+                `Subject ${index + 1}`;
+
+
+              option.value =
+                String(id).trim();
+
+              option.textContent =
+                String(name).trim();
+
+            }
+
+
+            subjectSelect.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+        setStatus(
+          "Subjects ready.",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(
+          "SUBJECT ERROR:",
+          error
+        );
+
+
+        subjectSelect.innerHTML = `
+          <option value="">
+            Subjects temporarily unavailable
+          </option>
+        `;
+
+
+        setStatus(
+          "Unable to load subjects.",
+          "error"
+        );
+
+      }
+
+    }
+
+
+    /*
+      ============================================================
+      SUBJECT CHANGE
+      ============================================================
+
+      If student moves from Spoken English to Java,
+      or Java to Chemistry, old conversation must not
+      be sent to the new subject.
+    */
+
+    subjectSelect.addEventListener(
+      "change",
+      function () {
+
+        /*
+          IMPORTANT:
+          Reset conversation whenever subject changes.
+        */
+
+        chatHistory = [];
+
+
+        console.log(
+          "CONVERSATION HISTORY CLEARED"
+        );
+
+
+        const option =
+          subjectSelect.options[
+            subjectSelect.selectedIndex
+          ];
+
+
+        const value =
+          option
+            ? option.value.trim()
+            : "";
+
+
+        const text =
+          option
+            ? option.textContent.trim()
+            : "";
+
+
+        console.log(
+          "SELECTED VALUE:",
+          value
+        );
+
+
+        console.log(
+          "SELECTED TEXT:",
+          text
+        );
+
+
+        /*
+          Reset old result when subject changes.
+        */
+
+        answerCard.classList.add(
+          "hidden"
+        );
+
+        sourceCard.classList.add(
+          "hidden"
+        );
+
+        answerBox.textContent =
+          "";
+
+        sourceBox.textContent =
+          "";
+
+
+        /*
+          Change placeholder for Spoken English.
+        */
+
+        if (
+          /spoken english|english speaking|spoken english teacher|english teacher|english communication/i.test(
+            text
+          )
+        ) {
+
+          questionInput.placeholder =
+            "Ask for English practice, correction, or conversation...";
+
+          setStatus(
+            "Spoken English selected. Start your practice.",
+            "success"
+          );
+
+        } else {
+
+          questionInput.placeholder =
+            "Ask a question from your textbook...";
+
+          if (!value) {
+
+            setStatus(
+              "Please select a subject."
+            );
+
+          } else {
+
+            setStatus(
+              `Selected: ${text}`,
+              "success"
+            );
+
+          }
+
+        }
+
+      }
+    );
+
+
+    /*
+      ============================================================
+      ADS
+      ============================================================
+    */
+
+    async function loadAds() {
+
+      try {
+
+        const response =
+          await fetch(
+            `${API_BASE}/api/ads`
+          );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Could not load ads."
+          );
+
+        }
+
+
+        const ads =
+          await response.json();
+
+
+        if (
+          !Array.isArray(ads)
+        ) {
+
+          return;
+
+        }
+
+
+        const left =
+          ads.find(
+            ad =>
+              String(
+                ad.position || ""
+              ).toLowerCase() ===
+              "left"
+          );
+
+
+        const right =
+          ads.find(
+            ad =>
+              String(
+                ad.position || ""
+              ).toLowerCase() ===
+              "right"
+          );
+
+
+        renderAd(
+          leftAd,
+          left
+        );
+
+
+        renderAd(
+          rightAd,
+          right
+        );
+
+      } catch (error) {
+
+        console.error(
+          "ADS ERROR:",
+          error
+        );
+
+      }
+
+    }
+
+
+    function renderAd(
+      container,
+      ad
+    ) {
+
+      if (!container) {
+
+        return;
+
+      }
+
+
+      if (!ad) {
+
+        container.innerHTML = `
+          <div class="ad-empty">
+            Advertisement
+          </div>
+        `;
+
+        return;
+
+      }
+
+
+      const imageUrl =
+        ad.image_url ||
+        ad.imageUrl ||
+        "";
+
+
+      if (!imageUrl) {
+
+        container.innerHTML = `
+          <div class="ad-empty">
+            Advertisement
+          </div>
+        `;
+
+        return;
+
+      }
+
+
+      const targetUrl =
+        ad.target_url ||
+        ad.targetUrl ||
+        "";
+
+
+      const image =
+        document.createElement(
+          "img"
+        );
+
+
+      image.className =
+        "ad-image";
+
+
+      image.src =
+        imageUrl;
+
+
+      image.alt =
+        "Advertisement";
+
+
+      image.onerror =
+        function () {
+
+          container.innerHTML = `
+            <div class="ad-empty">
+              Advertisement
+            </div>
+          `;
+
+        };
+
+
+      container.innerHTML =
+        "";
+
+
+      if (targetUrl) {
+
+        const link =
+          document.createElement(
+            "a"
+          );
+
+
+        link.href =
+          targetUrl;
+
+        link.target =
+          "_blank";
+
+        link.rel =
+          "noopener noreferrer";
+
+
+        link.appendChild(
+          image
+        );
+
+
+        container.appendChild(
+          link
+        );
+
+      } else {
+
+        container.appendChild(
+          image
+        );
+
+      }
+
+    }
+
+
+    /*
+      ============================================================
+      SOURCE HELPERS
+      ============================================================
+    */
+
+    function getSourceName(
+      data
+    ) {
+
+      return (
+        data.source ||
+        data.fileName ||
+        data.filename ||
+        data.document ||
+        data.book ||
+        "Study material"
+      );
+
+    }
+
+
+    function getSourcePage(
+      data
+    ) {
+
+      return (
+        data.page ||
+        data.pageNumber ||
+        data.sourcePage ||
+        ""
+      );
+
+    }
+
+
+    /*
+      ============================================================
+      SPOKEN ENGLISH DETECTION
+      ============================================================
+
+      This is only used by frontend UI.
+
+      Backend should also independently identify the subject.
+    */
+
+    function isSpokenEnglishSubject(
+      subjectName
+    ) {
+
+      return /spoken english|english speaking|spoken english teacher|english teacher|english communication/i.test(
+        subjectName || ""
+      );
+
+    }
+
+
+    /*
+      ============================================================
+      ASK TEACHER
+      ============================================================
+    */
+
+    async function askTeacher() {
+
+      /*
+        Read selected option directly.
+      */
+
+      const selectedOption =
+        subjectSelect.options[
+          subjectSelect.selectedIndex
+        ];
+
+
+      if (!selectedOption) {
+
+        setStatus(
+          "Please select a subject.",
+          "error"
+        );
+
+        return;
+
+      }
+
+
+      const subjectId =
+        String(
+          selectedOption.value || ""
+        ).trim();
+
+
+      const subjectName =
+        String(
+          selectedOption.textContent || ""
+        ).trim();
+
+
+      const question =
+        questionInput.value.trim();
+
+
+      const spokenEnglish =
+        isSpokenEnglishSubject(
+          subjectName
+        );
+
+
+      console.log(
+        "================================"
+      );
+
+      console.log(
+        "FINAL SUBJECT ID:",
+        subjectId
+      );
+
+      console.log(
+        "FINAL SUBJECT NAME:",
+        subjectName
+      );
+
+      console.log(
+        "FINAL QUESTION:",
+        question
+      );
+
+      console.log(
+        "SPOKEN ENGLISH:",
+        spokenEnglish
+      );
+
+      console.log(
+        "CURRENT HISTORY:",
+        chatHistory
+      );
+
+      console.log(
+        "================================"
+      );
+
+
+      /*
+        Validate subject.
+      */
+
+      if (
+        !subjectId ||
+        subjectName ===
+          "Choose a subject"
+      ) {
+
+        setStatus(
+          "Please select a subject.",
+          "error"
+        );
+
+        subjectSelect.focus();
+
+        return;
+
+      }
+
+
+      /*
+        Validate question.
+      */
+
+      if (!question) {
+
+        setStatus(
+          "Please enter your question.",
+          "error"
+        );
+
+        questionInput.focus();
+
+        return;
+
+      }
+
+
+      /*
+        Disable button while waiting.
+      */
+
+      askButton.disabled =
+        true;
+
+
+      askButton.innerHTML =
+        `
+        Thinking
+        <span class="loading-dots"></span>
+        `;
+
+
+      /*
+        Different status for Spoken English.
+      */
+
+      if (spokenEnglish) {
+
+        setStatus(
+          "AI English Teacher is thinking..."
+        );
+
+      } else {
+
+        setStatus(
+          "AI Teacher is searching your study material..."
+        );
+
+      }
+
+
+      /*
+        Hide previous result while new request runs.
+      */
+
+      answerCard.classList.add(
+        "hidden"
+      );
+
+      sourceCard.classList.add(
+        "hidden"
+      );
+
+
+      answerBox.textContent =
+        "";
+
+      sourceBox.textContent =
+        "";
+
+
+      try {
+
+        /*
+          ========================================================
+          IMPORTANT REQUEST BODY
+          ========================================================
+
+          The new "history" property is the main addition.
+
+          Example after first turn:
+
+          {
+            subject: "Spoken English",
+            subjectId: "...",
+            question: "my name is krishna",
+            history: [
+              {
+                role: "user",
+                text: "I want to practice introducing myself..."
+              },
+              {
+                role: "assistant",
+                text: "What is your name?"
+              }
+            ]
+          }
+
+          Academic subjects will also receive history,
+          but the backend should continue normal RAG behaviour
+          for those subjects.
+        */
+
+        const requestBody = {
+
+          subject:
+            subjectName,
+
+          subjectId:
+            subjectId,
+
+          question:
+            question,
+
+          history:
+            chatHistory
+
+        };
+
+
+        console.log(
+          "REQUEST BODY:",
+          requestBody
+        );
+
+
+        const response =
+          await fetch(
+            `${API_BASE}/api/ask`,
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json"
+              },
+
+              body:
+                JSON.stringify(
+                  requestBody
+                )
+            }
+          );
+
+
+        let data = {};
+
+
+        try {
+
+          data =
+            await response.json();
+
+        } catch {
+
+          data = {};
+
+        }
+
+
+        console.log(
+          "ASK RESPONSE:",
+          data
+        );
+
+
+        /*
+          Handle HTTP errors.
+        */
+
+        if (!response.ok) {
+
+          throw new Error(
+            data.error ||
+            data.message ||
+            "AI Teacher could not answer."
+          );
+
+        }
+
+
+        /*
+          Get answer from supported response fields.
+        */
+
+        const answer =
+          data.answer ||
+          data.response ||
+          data.text ||
+          "No answer was returned.";
+
+
+        /*
+          ========================================================
+          SAVE CONVERSATION TURN
+          ========================================================
+
+          Save BOTH student and AI response.
+
+          This is especially important for Spoken English.
+        */
+
+        chatHistory.push({
+
+          role:
+            "user",
+
+          text:
+            question
+
+        });
+
+
+        chatHistory.push({
+
+          role:
+            "assistant",
+
+          text:
+            answer
+
+        });
+
+
+        /*
+          Keep only latest 20 messages.
+
+          This prevents unnecessarily large requests.
+        */
+
+        if (
+          chatHistory.length >
+          MAX_HISTORY_MESSAGES
+        ) {
+
+          chatHistory =
+            chatHistory.slice(
+              -MAX_HISTORY_MESSAGES
+            );
+
+        }
+
+
+        console.log(
+          "UPDATED HISTORY:",
+          chatHistory
+        );
+
+
+        /*
+          Display answer.
+        */
+
+        answerBox.textContent =
+          answer;
+
+
+        answerCard.classList.remove(
+          "hidden"
+        );
+
+
+        /*
+          ========================================================
+          SOURCE DISPLAY
+          ========================================================
+
+          Academic RAG responses can show source/page.
+
+          Spoken English conversation responses may not have
+          a source page, so source card is hidden in that case.
+        */
+
+        let sourceText =
+          "";
+
+
+        if (
+          Array.isArray(
+            data.sources
+          ) &&
+          data.sources.length > 0
+        ) {
+
+          sourceText =
+            data.sources
+              .map(
+                item => {
+
+                  const name =
+                    item.source ||
+                    item.fileName ||
+                    item.filename ||
+                    item.document ||
+                    "Study material";
+
+
+                  const page =
+                    item.page ||
+                    item.pageNumber ||
+                    item.sourcePage ||
+                    "";
+
+
+                  return page
+                    ? `${name} • Page ${page}`
+                    : name;
+
+                }
+              )
+              .join("\n");
+
+        } else {
+
+          const sourceName =
+            getSourceName(
+              data
+            );
+
+
+          const sourcePage =
+            getSourcePage(
+              data
+            );
+
+
+          /*
+            Only create a source when backend actually
+            returned source/page information.
+          */
+
+          if (
+            data.source ||
+            data.fileName ||
+            data.filename ||
+            data.document ||
+            data.book ||
+            data.page ||
+            data.pageNumber ||
+            data.sourcePage
+          ) {
+
+            sourceText =
+              sourceName;
+
+
+            if (sourcePage) {
+
+              sourceText +=
+                ` • Page ${sourcePage}`;
+
+            }
+
+          }
+
+        }
+
+
+        /*
+          Show source only when there is actual source data.
+        */
+
+        if (
+          sourceText &&
+          sourceText !==
+            "Study material"
+        ) {
+
+          sourceBox.textContent =
+            sourceText;
+
+          sourceCard.classList.remove(
+            "hidden"
+          );
+
+        } else {
+
+          sourceBox.textContent =
+            "";
+
+          sourceCard.classList.add(
+            "hidden"
+          );
+
+        }
+
+
+        /*
+          ========================================================
+          STATUS
+          ========================================================
+        */
+
+        if (
+          Array.isArray(data.sources) &&
+          data.sources.length > 0
+        ) {
+
+          setStatus(
+            "Answer generated from your study material.",
+            "success"
+          );
+
+        } else if (
+          data.source ||
+          data.page ||
+          data.sourcePage ||
+          data.pageNumber
+        ) {
+
+          setStatus(
+            "Answer generated from your study material.",
+            "success"
+          );
+
+        } else if (
+          spokenEnglish
+        ) {
+
+          setStatus(
+            "English practice response generated.",
+            "success"
+          );
+
+        } else {
+
+          setStatus(
+            "AI Teacher responded.",
+            "success"
+          );
+
+        }
+
+
+        /*
+          Clear input after successful request.
+        */
+
+        questionInput.value =
+          "";
+
+
+        /*
+          Keep focus in textarea for conversation practice.
+        */
+
+        questionInput.focus();
+
+
+      } catch (error) {
+
+        console.error(
+          "ASK ERROR:",
+          error
+        );
+
+
+        answerBox.textContent =
+          error.message ||
+          "Something went wrong. Please try again.";
+
+
+        answerCard.classList.remove(
+          "hidden"
+        );
+
+
+        sourceCard.classList.add(
+          "hidden"
+        );
+
+
+        setStatus(
+          "Unable to get an answer right now.",
+          "error"
+        );
+
+      } finally {
+
+        /*
+          Always re-enable button.
+        */
+
+        askButton.disabled =
+          false;
+
+
+        askButton.innerHTML =
+          "✨ Ask AI Teacher";
+
+      }
+
+    }
+
+
+    /*
+      ============================================================
+      BUTTON
+      ============================================================
+    */
+
+    askButton.addEventListener(
+      "click",
+      askTeacher
+    );
+
+
+    /*
+      ============================================================
+      CTRL + ENTER
+      ============================================================
+    */
+
+    questionInput.addEventListener(
+      "keydown",
+      function (event) {
+
+        if (
+          event.ctrlKey &&
+          event.key === "Enter"
+        ) {
+
+          event.preventDefault();
+
+          askTeacher();
+
+        }
+
+      }
+    );
+
+
+    /*
+      ============================================================
+      INITIAL LOAD
+      ============================================================
+    */
+
+    loadSubjects();
+
+    loadAds();
+
+  </script>
+
+</body>
+</html>
+```
