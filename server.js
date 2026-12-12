@@ -11,6 +11,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
+app.use(express.json());
 
 /* =========================================================
    CORS
