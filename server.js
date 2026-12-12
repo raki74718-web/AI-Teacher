@@ -16,12 +16,27 @@ const app = express();
    CORS
 ========================================================= */
 
+
+const allowedOrigins = new Set([
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "https://ai-teacher-6ij4.onrender.com"
+]);
+
 app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+
+  if (origin && allowedOrigins.has(origin)) {
+    res.header("Access-Control-Allow-Origin", origin);
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Vary", "Origin");
+  }
+
   res.header(
     "Access-Control-Allow-Methods",
     "GET,POST,PUT,DELETE,OPTIONS"
   );
+
   res.header(
     "Access-Control-Allow-Headers",
     "Content-Type, x-admin-token, Authorization"
@@ -34,8 +49,6 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
 
 /* =========================================================
    ENVIRONMENT
@@ -64,54 +77,214 @@ const GOOGLE_CLIENT_ID =
 
 const googleClient =
   new OAuth2Client(GOOGLE_CLIENT_ID);
+
+const SESSION_COOKIE = "ai_teacher_session";
+const SESSION_DURATION_MS = 365 * 24 * 60 * 60 * 1000;
+
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  process.env.RENDER === "true";
+
+function getStudentSessionToken(req) {
+  const cookies = (req.headers.cookie || "").split(";");
+
+  const sessionCookie = cookies.find(cookie =>
+    cookie.trim().startsWith(`${SESSION_COOKIE}=`)
+  );
+
+  if (!sessionCookie) return "";
+
+  try {
+    return decodeURIComponent(
+      sessionCookie.trim().slice(SESSION_COOKIE.length + 1)
+    );
+  } catch {
+    return "";
+  }
+}
+
+function hashStudentSession(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function setStudentSessionCookie(res, token) {
+  const maxAge = Math.floor(SESSION_DURATION_MS / 1000);
+
+  res.setHeader(
+    "Set-Cookie",
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAge}${isProduction ? "; Secure" : ""}`
+  );
+}
+
+function clearStudentSessionCookie(res) {
+  res.setHeader(
+    "Set-Cookie",
+    `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${isProduction ? "; Secure" : ""}`
+  );
+}
+
+
 const requireStudentAuth = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization || "";
-    const idToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7).trim()
-      : "";
+    const sessionToken = getStudentSessionToken(req);
 
-    // Diagnostic logs only report presence/status. Never log the token itself.
-    console.log("Google token received:", idToken ? "YES" : "NO");
-    console.log("Google Client ID loaded:", GOOGLE_CLIENT_ID ? "YES" : "NO");
-
-    if (!idToken || !GOOGLE_CLIENT_ID) {
+    if (!sessionToken) {
       return res.status(401).json({
         error: "Student Google login required."
       });
     }
 
+    const tokenHash = hashStudentSession(sessionToken);
+
+    const { data: session, error } = await supabase
+      .from("student_sessions")
+      .select("google_id, email, name, expires_at")
+      .eq("token_hash", tokenHash)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (error) {
+      console.error("Student session lookup failed:", error.message);
+      return res.status(500).json({
+        error: "Unable to verify student session."
+      });
+    }
+
+    if (!session) {
+      clearStudentSessionCookie(res);
+      return res.status(401).json({
+        error: "Session expired. Please login again."
+      });
+    }
+
+    req.student = {
+      googleId: session.google_id,
+      email: session.email,
+      name: session.name || ""
+    };
+
+    next();
+  } catch (error) {
+    console.error("Student session authentication error:", error.message);
+    return res.status(500).json({
+      error: "Student authentication failed."
+    });
+  }
+};
+
+
+console.log(
+
+// Create a persistent student session after Google login
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const credential = req.body?.credential;
+
+    if (!credential || !GOOGLE_CLIENT_ID) {
+      return res.status(401).json({
+        error: "Google login credential required."
+      });
+    }
+
     const ticket = await googleClient.verifyIdToken({
-      idToken,
+      idToken: credential,
       audience: GOOGLE_CLIENT_ID
     });
 
     const payload = ticket.getPayload();
 
-    if (!payload || !payload.sub || payload.email_verified !== true) {
-      console.error("Google authentication rejected: missing subject or unverified email.");
+    if (!payload?.sub || payload.email_verified !== true) {
       return res.status(401).json({
         error: "Invalid Google student account."
       });
     }
 
-    req.student = {
-      googleId: payload.sub,
-      email: payload.email,
-      name: payload.name || ""
-    };
+    const sessionToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = hashStudentSession(sessionToken);
 
-    console.log("Google student authentication successful:", payload.email || "email unavailable");
-    next();
+    const expiresAt = new Date(
+      Date.now() + SESSION_DURATION_MS
+    ).toISOString();
+
+    const { error } = await supabase
+      .from("student_sessions")
+      .insert({
+        token_hash: tokenHash,
+        google_id: payload.sub,
+        email: payload.email || null,
+        name: payload.name || "",
+        expires_at: expiresAt
+      });
+
+    if (error) {
+      console.error("Session creation failed:", error.message);
+      return res.status(500).json({
+        error: "Unable to create student session."
+      });
+    }
+
+    setStudentSessionCookie(res, sessionToken);
+
+    return res.json({
+      success: true,
+      user: {
+        email: payload.email,
+        name: payload.name || ""
+      }
+    });
   } catch (error) {
-    console.error("Google authentication error:", error.message || error);
+    console.error("Google login error:", error.message);
     return res.status(401).json({
       error: "Google authentication failed."
     });
   }
-};
+});
 
-console.log(
+
+// Restore existing student session after page refresh
+app.get("/api/auth/session", requireStudentAuth, (req, res) => {
+  return res.json({
+    success: true,
+    user: req.student
+  });
+});
+
+
+// Logout and revoke student session
+app.post("/api/auth/logout", async (req, res) => {
+  try {
+    const sessionToken = getStudentSessionToken(req);
+
+    if (sessionToken) {
+      const tokenHash = hashStudentSession(sessionToken);
+
+      const { error } = await supabase
+        .from("student_sessions")
+        .delete()
+        .eq("token_hash", tokenHash);
+
+      if (error) {
+        console.error("Session logout failed:", error.message);
+        return res.status(500).json({
+          error: "Unable to logout."
+        });
+      }
+    }
+
+    clearStudentSessionCookie(res);
+
+    return res.json({
+      success: true,
+      message: "Logged out successfully."
+    });
+  } catch (error) {
+    console.error("Logout error:", error.message);
+    return res.status(500).json({
+      error: "Logout failed."
+    });
+  }
+});
+
   "ADMIN_PASSWORD loaded:",
   ADMIN_PASSWORD ? "YES" : "NO"
 );

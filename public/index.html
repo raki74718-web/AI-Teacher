@@ -1192,6 +1192,16 @@
 
       <div id="googleSignInButton"></div>
 
+<button
+  id="logoutButton"
+  type="button"
+  onclick="logoutStudent()"
+  style="display:none;"
+>
+  Logout
+</button>
+
+
     </div>
 
   </nav>
@@ -1589,23 +1599,106 @@ const GOOGLE_CLIENT_ID =
   "560550111344-f6tv50k0gfj202jri8sgco5e9rg08okb.apps.googleusercontent.com";
 
 // Keep the ID token in memory only; do not store it in localStorage.
-let studentGoogleToken = "";
 
-function handleGoogleCredential(response) {
+let isStudentLoggedIn = false;
+
+function updateStudentLoginUI(loggedIn, user = null) {
+  isStudentLoggedIn = loggedIn;
+
+  const loginButton = document.getElementById("googleSignInButton");
+  const logoutButton = document.getElementById("logoutButton");
+
+  if (loginButton) {
+    loginButton.style.display = loggedIn ? "none" : "block";
+  }
+
+  if (logoutButton) {
+    logoutButton.style.display = loggedIn ? "inline-block" : "none";
+  }
+
+  if (loggedIn) {
+    setStatus(
+      `Google login successful${user?.email ? ": " + user.email : ""}. You can ask your question now.`,
+      "success"
+    );
+  }
+}
+
+async function handleGoogleCredential(response) {
   if (!response || !response.credential) {
-    studentGoogleToken = "";
-    setStatus("Google sign-in did not return a valid token. Please try again.", "error");
+    setStatus("Google sign-in did not return a valid token.", "error");
     return;
   }
 
-  studentGoogleToken = response.credential;
+  try {
+    const result = await fetch(`${API_BASE}/api/auth/google`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        credential: response.credential
+      })
+    });
 
-  const loginButton = document.getElementById("googleSignInButton");
-  if (loginButton) {
-    loginButton.textContent = "Google Login Successful";
+    const data = await result.json();
+
+    if (!result.ok || !data.success) {
+      throw new Error(data.error || "Google login failed.");
+    }
+
+    updateStudentLoginUI(true, data.user);
+  } catch (error) {
+    console.error("Google login error:", error);
+    setStatus(error.message || "Google login failed.", "error");
   }
+}
 
-  setStatus("Google login successful. You can ask your question now.", "success");
+async function restoreStudentSession() {
+  try {
+    const response = await fetch(`${API_BASE}/api/auth/session`, {
+      method: "GET",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      updateStudentLoginUI(false);
+      return;
+    }
+
+    const data = await response.json();
+
+    if (data.success) {
+      updateStudentLoginUI(true, data.user);
+    } else {
+      updateStudentLoginUI(false);
+    }
+  } catch (error) {
+    console.error("Session restore error:", error);
+    updateStudentLoginUI(false);
+  }
+}
+
+async function logoutStudent() {
+  try {
+    const response = await fetch(`${API_BASE}/api/auth/logout`, {
+      method: "POST",
+      credentials: "include"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Logout failed.");
+    }
+
+    updateStudentLoginUI(false);
+    setStatus("You have logged out successfully.", "success");
+  } catch (error) {
+    console.error("Logout error:", error);
+    setStatus(error.message || "Logout failed.", "error");
+  }
 }
 
 function initializeGoogleSignIn() {
@@ -1625,6 +1718,7 @@ function initializeGoogleSignIn() {
   });
 
   loginButton.innerHTML = "";
+
   google.accounts.id.renderButton(loginButton, {
     theme: "outline",
     size: "large",
@@ -1632,7 +1726,11 @@ function initializeGoogleSignIn() {
   });
 }
 
-window.addEventListener("load", initializeGoogleSignIn);
+
+window.addEventListener("load", () => {
+  initializeGoogleSignIn();
+  restoreStudentSession();
+});
 
 
     const subjectSelect =
@@ -2398,11 +2496,11 @@ window.addEventListener("load", initializeGoogleSignIn);
       }
 
 
-      // Check authentication before disabling the button.
-      if (!studentGoogleToken) {
-        setStatus("Please sign in with Google before asking a question.", "error");
-        return;
-      }
+     // Check persistent Google session before asking.
+     if (!isStudentLoggedIn) {
+     setStatus("Please sign in with Google before asking a question.", "error");
+     return;
+     }
 
       /*
         Disable button while waiting.
@@ -2518,11 +2616,10 @@ window.addEventListener("load", initializeGoogleSignIn);
             {
               method: "POST",
 
-              headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${studentGoogleToken}`
-              },
-
+             credentials: "include",
+             headers: {
+             "Content-Type": "application/json"
+             },
               body:
                 JSON.stringify(
                   requestBody
@@ -2559,9 +2656,9 @@ window.addEventListener("load", initializeGoogleSignIn);
         if (!response.ok) {
 
           if (response.status === 401) {
-            studentGoogleToken = "";
-            const loginButton = document.getElementById("googleSignInButton");
-            if (loginButton) loginButton.textContent = "Please sign in again with Google";
+          updateStudentLoginUI(false);
+          setStatus("Your session expired. Please sign in again with Google.", "error");
+          return;
           }
 
           throw new Error(
