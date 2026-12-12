@@ -1625,6 +1625,7 @@ function updateStudentLoginUI(loggedIn, user = null) {
 }
 
 async function handleGoogleCredential(response) {
+ console.log("Google credential exists:", !!response.credential);
   if (!response || !response.credential) {
     setStatus("Google sign-in did not return a valid token.", "error");
     return;
