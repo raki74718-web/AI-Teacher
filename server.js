@@ -179,6 +179,8 @@ const requireStudentAuth = async (req, res, next) => {
 app.post("/api/auth/google", async (req, res) => {
   try {
     const credential = req.body?.credential;
+console.log("Credential received:", !!credential);
+console.log("Google Client ID loaded:", !!GOOGLE_CLIENT_ID);
 
     if (!credential || !GOOGLE_CLIENT_ID) {
       return res.status(401).json({
