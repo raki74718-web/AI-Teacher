@@ -18,10 +18,13 @@ app.use(express.json());
 ========================================================= */
 
 
+
 const allowedOrigins = new Set([
   "http://localhost:3000",
   "http://127.0.0.1:3000",
-  "https://ai-teacher-6ij4.onrender.com"
+  "https://ai-teacher-6ij4.onrender.com",
+  "https://aiteachers.in",
+  "https://www.aiteachers.in"
 ]);
 
 app.use((req, res, next) => {
